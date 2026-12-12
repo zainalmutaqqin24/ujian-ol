@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Secure Exam - Portal Ujian Online Anti-Nyontek</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none; /* Mencegah seleksi teks global */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        /* Watermark Dinamis Anti-Screenshot / Foto Layar */
+        .watermark-overlay {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            overflow: hidden;
+            opacity: 0.07;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-content: space-around;
+        }
+        .watermark-item {
+            transform: rotate(-28deg);
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #0f172a;
+            white-space: nowrap;
+            padding: 2.5rem;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- =====================================================================
+         TOAST NOTIFICATION / MESSAGE BOX (Pengganti alert())
+    ====================================================================== -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- =====================================================================
+         1. HALAMAN LOGIN & PORTAL UTAMA
+    ====================================================================== -->
+    <div id="view-login" class="flex-grow flex flex-col justify-between p-4 sm:p-6">
+        <!-- Top Navigation Bar -->
+        <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="school-title-display" class="font-bold text-lg text-slate-900 leading-tight">CBT SECURE EXAM</h1>
+                    <p class="text-xs text-slate-500 font-medium">Sistem Ujian Berbasis Komputer & Google Workspace</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    Mode Demo Aktif
+                </span>
+                <button onclick="openModal('modal-guide')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-blue-600"></i>
+                    <span class="hidden sm:inline">Panduan Setup</span>
+                </button>
+                <button onclick="openAdminAuth()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Admin / Pengawas</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Login Content -->
+        <main class="max-w-5xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left Panel: Tata Tertib & Keamanan -->
+            <div class="lg:col-span-6 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white p-6 sm:p-8 rounded-3xl shadow-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold mb-4">
+                    <i class="fa-solid fa-lock"></i> Sistem Pengawasan Otomatis (Proctoring)
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-3 leading-snug">Tata Tertib & Aturan Ujian Online</h2>
+                <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                    Aplikasi ini dilengkapi deteksi kecurangan otomatis. Bacalah ketentuan di bawah ini sebelum memulai ujian:
+                </p>
+
+                <ul class="space-y-3.5 text-sm">
+                    <li class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-expand text-xs"></i>
+                        </div>
+                        <span><strong>Wajib Layar Penuh (Fullscreen):</strong> Browser akan otomatis masuk mode layar penuh saat ujian dimulai.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-eye-slash text-xs"></i>
+                        </div>
+                        <span><strong>Dilarang Pindah Tab / Aplikasi:</strong> Membuka tab baru, mengecilkan layar, atau membuka aplikasi lain tercatat sebagai pelanggaran.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-ban text-xs"></i>
+                        </div>
+                        <span><strong>Batas Maksimal <span id="rule-max-violations">3</span>x Pelanggaran:</strong> Jika melebihi batas, ujian akan <strong>dikunci otomatis</strong> dan hanya bisa dibuka oleh Pengawas.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-fingerprint text-xs"></i>
+                        </div>
+                        <span><strong>Watermark Identitas:</strong> Nama dan Kelas Anda ditampilkan transparan di layar selama ujian berlangsung.</span>
+                    </li>
+                </ul>
+
+                <!-- Info Akun Demo -->
+                <div id="demo-credentials-box" class="mt-6 p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-300"><i class="fa-solid fa-flask mr-1"></i> Data Uji Coba (Demo)</span>
+                        <button type="button" onclick="fillDemoData()" class="text-xs bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg font-medium transition">
+                            Isi Data Demo
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-200">Nama: <code class="bg-slate-900/60 px-1.5 py-0.5 rounded text-amber-300">Ahmad Fauzan</code> | Kelas: <code class="bg-slate-900/60 px-1.5 py-0.5 rounded text-amber-300">XII IPA 1</code> | Token: <code class="bg-slate-900/60 px-1.5 py-0.5 rounded text-emerald-300">MTK2026</code></p>
+                </div>
+            </div>
+
+            <!-- Right Panel: Form Login Peserta -->
+            <div class="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-200">
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold text-slate-900">Login Peserta Ujian</h3>
+                    <p class="text-sm text-slate-500">Lengkapi identitas diri, mata pelajaran, dan token untuk memulai.</p>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Peserta</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="input-nama" required placeholder="Masukkan nama lengkap Anda"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm font-medium">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-users-rectangle"></i>
+                            </span>
+                            <select id="select-kelas" required
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm font-medium bg-white">
+                                <option value="">-- Pilih Kelas Anda --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Pilih Mata Pelajaran</label>
+                            <button type="button" onclick="syncDatabase(true)" class="text-xs text-blue-600 hover:underline font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-rotate"></i> Muat Ulang Data
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-book"></i>
+                            </span>
+                            <select id="select-mapel" required onchange="onMapelChange()"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm font-medium bg-white">
+                                <option value="">-- Pilih Mata Pelajaran Aktif --</option>
+                            </select>
+                        </div>
+                        <p id="mapel-info-text" class="text-xs text-slate-500 mt-1.5 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Token Ujian</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-ticket"></i>
+                            </span>
+                            <input type="text" id="input-token" required placeholder="Masukkan Token dari Pengawas"
+                                oninput="this.value = this.value.toUpperCase()"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm font-bold uppercase tracking-widest">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 mt-2">
+                        <i class="fa-solid fa-play"></i>
+                        <span>MULAI UJIAN</span>
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="max-w-6xl w-full mx-auto text-center text-xs text-slate-500 py-2">
+            &copy; 2026 CBT Secure Exam Portal &bull; Terintegrasi Google Spreadsheet & Google Form
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         2. HALAMAN UJIAN AKTIF (FULLSCREEN PROCTORED AREA)
+    ====================================================================== -->
+    <div id="view-exam" class="hidden fixed inset-0 z-30 bg-slate-100 flex flex-col">
+        <!-- Watermark Dinamis di Atas Layar -->
+        <div id="watermark-layer" class="watermark-overlay"></div>
+
+        <!-- Exam Top Bar -->
+        <header class="bg-slate-900 text-white px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-3 z-50 border-b border-slate-700">
+            <!-- Identitas Siswa & Mapel -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div class="leading-tight">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="exam-student-name" class="font-bold text-sm sm:text-base text-white">Nama Peserta</span>
+                        <span id="exam-student-class" class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-semibold">Kelas</span>
+                        <span id="exam-mapel-badge" class="text-xs px-2.5 py-0.5 rounded-md bg-blue-600 text-white font-extrabold tracking-wide shadow-sm">Mata Pelajaran</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">
+                        <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Sesi Ujian Terawasi Aktif
+                    </p>
+                </div>
+            </div>
+
+            <!-- Status Pengawasan, Timer & Tombol Selesai -->
+            <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+                <!-- Indikator Pelanggaran -->
+                <div id="violation-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                    <i class="fa-solid fa-shield-check"></i>
+                    <span>Pelanggaran: <span id="violation-count">0</span>/<span id="violation-max">3</span></span>
+                </div>
+
+                <!-- Timer Hitung Mundur -->
+                <div id="timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-amber-400 font-mono font-bold text-sm sm:text-base">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="exam-timer">00:00:00</span>
+                </div>
+
+                <!-- Tombol Selesai Ujian -->
+                <button onclick="confirmFinishExam()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>Selesai Ujian</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sub-bar Pengingat Kirim Google Form -->
+        <div class="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-xs text-amber-900 flex items-center justify-between gap-2 z-50">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-amber-600"></i>
+                <span><strong>Penting:</strong> Pastikan Anda menekan tombol <strong>"Kirim / Submit"</strong> di bagian paling bawah formulir soal sebelum menekan tombol <strong>"Selesai Ujian"</strong> di pojok kanan atas.</span>
+            </div>
+            <button onclick="reEnterFullscreen()" class="shrink-0 text-blue-700 hover:underline font-semibold">
+                <i class="fa-solid fa-expand"></i> Layar Penuh
+            </button>
+        </div>
+
+        <!-- Area Iframe Google Form -->
+        <div class="flex-grow relative w-full h-full bg-white">
+            <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 z-10">
+                <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
+                <p class="text-sm font-semibold text-slate-600">Memuat Lembar Soal Google Form...</p>
+            </div>
+            <iframe id="google-form-iframe" src="about:blank" class="w-full h-full border-0" onload="hideIframeLoader()">
+                Memuat formulir...
+            </iframe>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         3. OVERLAY PERINGATAN PELANGGARAN & KUNCI UJIAN (LOCKDOWN)
+    ====================================================================== -->
+    <!-- Modal Peringatan Pelanggaran (Masih di bawah batas maksimal) -->
+    <div id="overlay-warning" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-500">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-3xl animate-bounce">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-2">PERINGATAN KEAMANAN!</h3>
+            <p id="warning-reason-text" class="text-sm text-slate-600 mb-4">
+                Anda terdeteksi keluar dari mode layar penuh atau berpindah tab/aplikasi.
+            </p>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold mb-6">
+                Status Pelanggaran Anda: <span id="warning-counter-text" class="text-rose-600 text-sm">1 dari 3</span>
+            </div>
+            <div id="warning-history-box" class="text-left bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-6 max-h-36 overflow-y-auto">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Riwayat Pelanggaran Sesi Ini</p>
+                <ul id="warning-history-list" class="space-y-1.5 text-xs text-slate-700"></ul>
+            </div>
+            <button onclick="resumeFromWarning()" class="w-full py-3.5 px-6 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition shadow-lg">
+                Kembali ke Layar Penuh & Lanjutkan Ujian
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay Ujian Diblokir / Diskualifikasi (Melewati batas pelanggaran) -->
+    <div id="overlay-locked" class="hidden fixed inset-0 z-[80] bg-rose-950/95 backdrop-blur-lg flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border-4 border-rose-600">
+            <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 text-3xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-2">
+                Akses Ujian Dikunci
+            </span>
+            <h3 class="text-2xl font-extrabold text-slate-900 mb-2">UJIAN DIBLOKIR!</h3>
+            <p class="text-sm text-slate-600 mb-4">
+                Anda telah melampaui batas maksimal pelanggaran (<span id="locked-max-text">3</span> kali). Layar soal dikunci secara otomatis.
+            </p>
+            <div class="text-left bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs text-slate-600 mb-4 space-y-1">
+                <p><strong>Peserta:</strong> <span id="locked-student-info">-</span></p>
+                <p><strong>Mapel & Token:</strong> <span id="locked-exam-info">-</span></p>
+                <p><strong>Pelanggaran Terakhir:</strong> <span id="locked-last-reason" class="text-rose-600 font-semibold">-</span></p>
+            </div>
+            <div class="text-left bg-rose-50/70 p-3.5 rounded-xl border border-rose-200 text-xs text-slate-700 mb-5 max-h-32 overflow-y-auto">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1.5">Ringkasan Pelanggaran Sesi Ini</p>
+                <ul id="locked-history-list" class="space-y-1"></ul>
+            </div>
+
+            <!-- Form Buka Kunci oleh Pengawas -->
+            <div class="border-t border-slate-200 pt-4">
+                <label class="block text-xs font-bold text-slate-700 mb-2">Masukkan PIN Pengawas untuk Membuka Kunci:</label>
+                <div class="flex gap-2">
+                    <input type="password" id="unlock-pin-input" placeholder="PIN Pengawas"
+                        class="flex-grow px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-center tracking-widest outline-none focus:border-rose-500">
+                    <button onclick="unlockExamWithPin()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                        Buka Kunci
+                    </button>
+                </div>
+                <button onclick="forceExitToHome()" class="mt-4 text-xs text-slate-400 hover:text-slate-600 underline">
+                    Keluar ke Halaman Utama (Batalkan Sesi)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Selesai Ujian -->
+    <div id="modal-finish" class="hidden fixed inset-0 z-[75] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl p-6 shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 text-xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Konfirmasi Selesai Ujian</h3>
+            <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                Apakah Anda yakin sudah menekan tombol <strong>Kirim (Submit)</strong> pada Google Form di layar? Setelah keluar, Anda tidak dapat kembali ke halaman soal ini.
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-finish')" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                    Batal, Cek Lagi
+                </button>
+                <button onclick="finishExamConfirmed()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+                    Ya, Selesai Ujian
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         4. MODAL AUTENTIKASI & PANEL KONFIGURASI ADMIN / PENGAWAS
+    ====================================================================== -->
+    <!-- Modal Login PIN Admin -->
+    <div id="modal-admin-auth" class="hidden fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white max-w-sm w-full rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Akses Admin / Pengawas</h3>
+                <button onclick="closeModal('modal-admin-auth')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Masukkan PIN Pengawas untuk mengatur database Google Spreadsheet & melihat log pelanggaran. (Default: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-800">123456</code>)</p>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+                <input type="password" id="admin-pin-field" required placeholder="Masukkan PIN Pengawas"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-bold tracking-widest text-base outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                    Masuk Panel Pengawas
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Panel Pengaturan Admin & Log Pelanggaran -->
+    <div id="modal-admin-panel" class="hidden fixed inset-0 z-[60] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white max-w-4xl w-full max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-sliders text-blue-400"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Panel Pengaturan Database & Pengawas</h3>
+                </div>
+                <button onclick="closeModal('modal-admin-panel')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-2 gap-2 overflow-x-auto">
+                <button onclick="switchAdminTab('tab-config')" id="btn-tab-config" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap">
+                    <i class="fa-solid fa-database mr-1.5"></i> Koneksi Google Sheet
+                </button>
+                <button onclick="switchAdminTab('tab-preview')" id="btn-tab-preview" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+                    <i class="fa-solid fa-table mr-1.5"></i> Data Terhubung (<span id="count-students-tab">0</span> Siswa)
+                </button>
+                <button onclick="switchAdminTab('tab-logs')" id="btn-tab-logs" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">
+                    <i class="fa-solid fa-shield-virus mr-1.5"></i> Log Pelanggaran (<span id="count-logs-tab">0</span>)
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto flex-grow space-y-6">
+                <!-- TAB 1: Konfigurasi Google Spreadsheet & Keamanan -->
+                <div id="tab-config" class="admin-tab-content space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah / Instansi</label>
+                            <input type="text" id="cfg-school-name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">PIN Pengawas</label>
+                                <input type="text" id="cfg-admin-pin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Maks. Pelanggaran</label>
+                                <input type="number" id="cfg-max-violations" min="1" max="10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opsi Mode Validasi Peserta -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold text-slate-800">Mode Validasi Nama Peserta terhadap Database</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Pilih apakah nama & kelas peserta harus cocok dengan Sheet Peserta atau bebas mengisi nama & memilih kelas.</p>
+                        </div>
+                        <select id="cfg-validation-mode" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-800 shrink-0">
+                            <option value="strict">Wajib Cocok dengan Database</option>
+                            <option value="flexible">Bebas Isi Nama & Pilih Kelas</option>
+                        </select>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-blue-950"><i class="fa-solid fa-file-csv text-blue-600 mr-1.5"></i> Link Published CSV Google Spreadsheet</h4>
+                            <span class="text-xs text-blue-700 font-medium">Kosongkan jika ingin memakai Mode Demo</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">1. URL CSV Data Peserta & Kelas (Kolom: Nama, Kelas)</label>
+                            <input type="url" id="cfg-students-csv" placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-1vRWwWQUM4ABmw_JIhormS-lkakONsUmAQOgZXkK_BFDIPwjBBEBVZpxOw4UBlFzveskpPYAbvNWrgmT/pub?gid=0&single=true&output=csv"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">2. URL CSV Jadwal & Mapel (Kolom: Kode_Mapel, Nama_Mapel, Token, Durasi_Menit, Link_Google_Form, Status)</label>
+                            <input type="url" id="cfg-exams-csv" placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-1vRWwWQUM4ABmw_JIhormS-lkakONsUmAQOgZXkK_BFDIPwjBBEBVZpxOw4UBlFzveskpPYAbvNWrgmT/pub?gid=1001&single=true&output=csv"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">3. Webhook Google Apps Script (Opsional - Untuk kirim Log Pelanggaran ke Sheet)</label>
+                            <input type="url" id="cfg-webhook-url" placeholder="https://script.google.com/macros/s/AKfycbwn6XR3Wt0k_SXkaMfFP_KpFFV61usJ7adQJZb4czy1tUIyMUASZGpfEJH3d1USTtnyrA/exec"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-white">
+                            <p id="webhook-sync-status" class="text-[11px] text-slate-500 mt-1">Status pengiriman log: Belum ada pengiriman webhook pada sesi ini.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="resetToDefaultDemo()" class="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Reset ke Mode Demo Bawaan
+                        </button>
+                        <button type="button" onclick="saveAdminConfig()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md transition">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan & Sinkronkan Database
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Preview Data Siswa & Ujian -->
+                <div id="tab-preview" class="admin-tab-content hidden space-y-6">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 mb-2">Daftar Peserta & Kelas Terdaftar</h4>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-60">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                                    <tr>
+                                        <th class="p-2.5">No</th>
+                                        <th class="p-2.5">Nama Peserta</th>
+                                        <th class="p-2.5">Kelas</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-students-body" class="divide-y divide-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Log Pelanggaran -->
+                <div id="tab-logs" class="admin-tab-content hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Pelanggaran</p>
+                            <p id="stat-total-violations" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Status Terkunci</p>
+                            <p id="stat-locked-violations" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Dibuka Pengawas</p>
+                            <p id="stat-unlocked-violations" class="text-2xl font-extrabold text-emerald-800 mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="relative flex-grow">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="log-search-input" oninput="renderViolationLogsTable()"
+                                placeholder="Cari nama peserta, kelas, mapel, token, jenis pelanggaran, atau status..."
+                                class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" onclick="exportViolationLogsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export"></i> Ekspor CSV
+                            </button>
+                            <button type="button" onclick="clearViolationLogs()" id="btn-clear-logs" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i> Hapus Log
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="clear-logs-confirm-bar" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-rose-800">Hapus seluruh riwayat log pelanggaran secara permanen?</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleClearLogsConfirm(false)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold">Batal</button>
+                            <button type="button" onclick="confirmClearViolationLogs()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Ya, Hapus Semua</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-80">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                                <tr>
+                                    <th class="p-2.5">Waktu</th>
+                                    <th class="p-2.5">Peserta & Kelas</th>
+                                    <th class="p-2.5">Mapel & Token</th>
+                                    <th class="p-2.5">Jenis Pelanggaran</th>
+                                    <th class="p-2.5 text-center">Ke-</th>
+                                    <th class="p-2.5">Status</th>
+                                    <th class="p-2.5 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-logs-body" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         5. MODAL PANDUAN SETUP GOOGLE SPREADSHEET & GOOGLE FORM
+    ====================================================================== -->
+    <div id="modal-guide" class="hidden fixed inset-0 z-[60] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white max-w-3xl w-full max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Panduan Setup Google Spreadsheet & Google Form</h3>
+                </div>
+                <button onclick="closeModal('modal-guide')" class="w-8 h-8 rounded-lg bg-blue-700 hover:bg-blue-800 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700 leading-relaxed">
+                <!-- Langkah 1 -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-extrabold">1</span>
+                        Siapkan 2 Tab (Sheet) di Google Spreadsheet
+                    </h4>
+                    <p class="text-xs text-slate-600">Buat file Google Spreadsheet baru dan buat dua tab dengan nama header kolom persis seperti berikut (klik tombol salin untuk menyalin contoh CSV):</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-bold text-xs text-blue-700">Tab 1: Data_Peserta</p>
+                                    <button type="button" onclick="copySampleCsv('students')" class="text-[11px] px-2 py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-800 font-semibold transition">
+                                        <i class="fa-regular fa-copy mr-1"></i> Salin Contoh
+                                    </button>
+                                </div>
+                                <code id="sample-csv-students" class="text-[11px] block bg-white p-2 rounded border border-slate-200 text-slate-800 whitespace-pre-wrap">Nama,Kelas
+Ahmad Fauzan,XII IPA 1
+Siti Nurhaliza,XII IPA 1
+Budi Santoso,XII IPS 2</code>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-bold text-xs text-emerald-700">Tab 2: Jadwal_Ujian</p>
+                                    <button type="button" onclick="copySampleCsv('exams')" class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold transition">
+                                        <i class="fa-regular fa-copy mr-1"></i> Salin Contoh
+                                    </button>
+                                </div>
+                                <code id="sample-csv-exams" class="text-[11px] block bg-white p-2 rounded border border-slate-200 text-slate-800 whitespace-pre-wrap">Kode_Mapel,Nama_Mapel,Token,Durasi_Menit,Link_Google_Form,Status
+MTK01,Matematika Wajib,MTK2026,90,https://docs.google.com/forms/d/e/.../viewform,Aktif</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Log Pelanggaran -->
+                <div id="tab-logs" class="admin-tab-content hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-slate-500">Catatan pelanggaran yang terdeteksi pada perangkat ini:</p>
+                        <button onclick="clearViolationLogs()" class="text-xs text-rose-600 hover:underline font-semibold">
+                            Hapus Riwayat Log
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-80">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                                <tr>
+                                    <th class="p-2.5">Waktu</th>
+                                    <th class="p-2.5">NIS / Nama</th>
+                                    <th class="p-2.5">Mapel</th>
+                                    <th class="p-2.5">Jenis Pelanggaran</th>
+                                    <th class="p-2.5">Ke-</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-logs-body" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         5. MODAL PANDUAN SETUP GOOGLE SPREADSHEET & GOOGLE FORM
+    ====================================================================== -->
+    <div id="modal-guide" class="hidden fixed inset-0 z-[60] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white max-w-3xl w-full max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Panduan Setup Google Spreadsheet & Google Form</h3>
+                </div>
+                <button onclick="closeModal('modal-guide')" class="w-8 h-8 rounded-lg bg-blue-700 hover:bg-blue-800 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700 leading-relaxed">
+                <!-- Langkah 1 -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-extrabold">1</span>
+                        Siapkan 2 Tab (Sheet) di Google Spreadsheet
+                    </h4>
+                    <p class="text-xs text-slate-600">Buat file Google Spreadsheet baru dan buat dua tab dengan nama header kolom persis seperti berikut:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-xs text-blue-700 mb-1">Tab 1: Data_Siswa</p>
+                            <code class="text-[11px] block bg-white p-2 rounded border border-slate-200 text-slate-800">
+                                NIS, Nama, Kelas, Password<br>
+                                2026001, Budi Santoso, XII IPA 1, budi123
+                            </code>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="font-bold text-xs text-emerald-700 mb-1">Tab 2: Daftar_Ujian</p>
+                            <code class="text-[11px] block bg-white p-2 rounded border border-slate-200 text-slate-800">
+                                Kode_Mapel, Nama_Mapel, Token, Durasi_Menit, Link_Google_Form, Status<br>
+                                MTK01, Matematika Wajib, MTK2026, 90, https://docs.google.com/forms/d/e/.../viewform, AKTIF
+                            </code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Langkah 2 -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-extrabold">2</span>
+                        Publish Spreadsheet ke Web sebagai CSV
+                    </h4>
+                    <ol class="list-decimal list-inside text-xs space-y-1.5 text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <li>Di Google Spreadsheet, klik menu <strong>File &rarr; Bagikan (Share) &rarr; Publikasikan ke web (Publish to web)</strong>.</li>
+                        <li>Pada bagian <em>Tautan (Link)</em>, pilih tab <strong>Data_Siswa</strong>, lalu ubah format dari <em>Halaman Web</em> menjadi <strong>Nilai yang dipisahkan koma (.csv)</strong>.</li>
+                        <li>Klik <strong>Publikasikan</strong>, lalu salin link CSV tersebut dan tempel ke Panel Admin aplikasi ini.</li>
+                        <li>Ulangi langkah yang sama untuk tab <strong>Daftar_Ujian</strong>.</li>
+                    </ol>
+                </div>
+
+                <!-- Langkah 3 -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-extrabold">3</span>
+                        Cara Mendapatkan Link Google Form
+                    </h4>
+                    <p class="text-xs text-slate-600">
+                        Buka Google Form soal ujian Anda, klik tombol <strong>Kirim (Send)</strong> di kanan atas, pilih ikon <strong>Tautan (Link)</strong>, dan salin URL-nya. Aplikasi ini akan otomatis menambahkan parameter <code class="bg-slate-100 px-1 rounded">?embedded=true</code> agar tampil optimal di dalam portal ujian.
+                    </p>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeModal('modal-guide')" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
+                    Mengerti, Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC (DATABASE CSV, PROCTORING ENGINE, TIMER, UI)
+    ====================================================================== -->
+    <script>
+        /* =====================================================================
+           1. DATA DEMO BAWAAN & KONFIGURASI DEFAULT
+        ===================================================================== */
+        const DEFAULT_DEMO_STUDENTS = [
+            { Nama: "Ahmad Fauzan", Kelas: "XII IPA 1" },
+            { Nama: "Siti Nurhaliza", Kelas: "XII IPA 1" },
+            { Nama: "Budi Santoso", Kelas: "XII IPS 2" },
+            { Nama: "Dewi Lestari", Kelas: "XII IPS 2" }
+        ];
+
+        const DEFAULT_DEMO_EXAMS = [
+            {
+                Kode_Mapel: "MTK-12",
+                Nama_Mapel: "Matematika Wajib (Demo)",
+                Token: "MTK2026",
+                Durasi_Menit: "60",
+                Link_Google_Form: "https://docs.google.com/forms/d/e/1FAIpQLSfa95_1Z2w2p7R4_2p8Z9x2y3w4v5u6t7s8r9q0p/viewform?embedded=true",
+                Status: "Aktif",
+                isDemoPlaceholder: true
+            },
+            {
+                Kode_Mapel: "BIN-12",
+                Nama_Mapel: "Bahasa Indonesia (Demo)",
+                Token: "BIN2026",
+                Durasi_Menit: "45",
+                Link_Google_Form: "https://docs.google.com/forms/d/e/1FAIpQLSfa95_1Z2w2p7R4_2p8Z9x2y3w4v5u6t7s8r9q0p/viewform?embedded=true",
+                Status: "Aktif",
+                isDemoPlaceholder: true
+            }
+        ];
+
+        // State Aplikasi
+        let appConfig = {
+            schoolName: "CBT SECURE EXAM",
+            adminPin: "123456",
+            maxViolations: 3,
+            validationMode: "strict", // 'strict' (wajib terdaftar di sheet) | 'flexible' (bebas isi nama & pilih kelas)
+            studentsCsvUrl: "",
+            examsCsvUrl: "",
+            webhookUrl: ""
+        };
+
+        let studentsData = [];
+        let examsData = [];
+        let violationLogs = [];
+
+        // State Sesi Ujian Aktif
+        let examSession = {
+            active: false,
+            locked: false,
+            inWarning: false,
+            student: null,
+            exam: null,
+            violations: 0,
+            remainingSeconds: 0,
+            timerInterval: null,
+            watermarkInterval: null,
+            lastViolationTime: 0
+        };
+
+        /* =====================================================================
+           2. INISIALISASI & SINKRONISASI DATABASE GOOGLE SPREADSHEET (CSV)
+        ===================================================================== */
+        window.onload = async function () {
+            loadConfigFromStorage();
+            loadLogsFromStorage();
+            applyConfigToUI();
+            await syncDatabase(false);
+            setupAntiCheatListeners();
+        };
+
+        function loadConfigFromStorage() {
+            try {
+                const saved = localStorage.getItem("cbt_secure_config_v1");
+                if (saved) {
+                    appConfig = { ...appConfig, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error("Gagal memuat konfigurasi:", e);
+            }
+        }
+
+        function loadLogsFromStorage() {
+            try {
+                const savedLogs = localStorage.getItem("cbt_secure_logs_v1");
+                if (savedLogs) {
+                    violationLogs = JSON.parse(savedLogs);
+                }
+            } catch (e) {
+                violationLogs = [];
+            }
+        }
+
+        function applyConfigToUI() {
+            document.getElementById("school-title-display").textContent = appConfig.schoolName || "CBT SECURE EXAM";
+            document.getElementById("rule-max-violations").textContent = appConfig.maxViolations;
+            document.getElementById("violation-max").textContent = appConfig.maxViolations;
+            document.getElementById("locked-max-text").textContent = appConfig.maxViolations;
+
+            const isLiveDb = Boolean(appConfig.studentsCsvUrl && appConfig.examsCsvUrl);
+            const badge = document.getElementById("db-status-badge");
+            const demoBox = document.getElementById("demo-credentials-box");
+
+            if (isLiveDb) {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Google Sheet Terhubung`;
+                demoBox.classList.add("hidden");
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Mode Demo Aktif`;
+                demoBox.classList.remove("hidden");
+            }
+        }
+
+        // Parser CSV Tangguh (Mendukung tanda kutip dan koma di dalam sel)
+        function parseCSV(csvText) {
+            const lines = csvText.replace(/\r/g, "").split("\n").filter(line => line.trim() !== "");
+            if (lines.length < 2) return [];
+
+            const parseRow = (row) => {
+                const result = [];
+                let current = "";
+                let inQuotes = false;
+                for (let i = 0; i < row.length; i++) {
+                    const char = row[i];
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = "";
+                    } else {
+                        current += char;
+                    }
+                }
+                result.push(current.trim());
+                return result;
+            };
+
+            const headers = parseRow(lines[0]).map(h => h.replace(/^"|"$/g, "").trim());
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseRow(lines[i]);
+                const obj = {};
+                headers.forEach((header, idx) => {
+                    obj[header] = (values[idx] || "").replace(/^"|"$/g, "").trim();
+                });
+                data.push(obj);
+            }
+            return data;
+        }
+
+        async function syncDatabase(showNotification = true) {
+            const hasStudentsUrl = appConfig.studentsCsvUrl && appConfig.studentsCsvUrl.trim() !== "";
+            const hasExamsUrl = appConfig.examsCsvUrl && appConfig.examsCsvUrl.trim() !== "";
+
+            if (!hasStudentsUrl && !hasExamsUrl) {
+                studentsData = [...DEFAULT_DEMO_STUDENTS];
+                examsData = [...DEFAULT_DEMO_EXAMS];
+                populateKelasDropdown();
+                populateMapelDropdown();
+                if (showNotification) showToast("Menggunakan database Mode Demo bawaan.", "info");
+                return;
+            }
+
+            try {
+                if (showNotification) showToast("Menyinkronkan data dari Google Spreadsheet...", "info");
+
+                const cacheBuster = `&_t=${Date.now()}`;
+
+                if (hasStudentsUrl) {
+                    const studentUrl = appConfig.studentsCsvUrl + (appConfig.studentsCsvUrl.includes("?") ? cacheBuster : `?t=${Date.now()}`);
+                    const resStudents = await fetch(studentUrl);
+                    if (!resStudents.ok) throw new Error("Gagal mengunduh CSV Data Peserta. Pastikan sudah di-Publish to web.");
+                    const parsedStudents = parseCSV(await resStudents.text());
+                    studentsData = parsedStudents.length > 0 ? parsedStudents : [...DEFAULT_DEMO_STUDENTS];
+                } else {
+                    studentsData = [...DEFAULT_DEMO_STUDENTS];
+                }
+
+                if (hasExamsUrl) {
+                    const examUrl = appConfig.examsCsvUrl + (appConfig.examsCsvUrl.includes("?") ? cacheBuster : `?t=${Date.now()}`);
+                    const resExams = await fetch(examUrl);
+                    if (!resExams.ok) throw new Error("Gagal mengunduh CSV Jadwal Ujian. Pastikan sudah di-Publish to web.");
+                    const parsedExams = parseCSV(await resExams.text());
+                    examsData = parsedExams.length > 0 ? parsedExams : [...DEFAULT_DEMO_EXAMS];
+                } else {
+                    examsData = [...DEFAULT_DEMO_EXAMS];
+                }
+
+                populateKelasDropdown();
+                populateMapelDropdown();
+
+                if (showNotification) {
+                    showToast(`Berhasil memuat ${studentsData.length} peserta & ${examsData.length} jadwal ujian.`, "success");
+                }
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || "Gagal memuat Google Spreadsheet. Beralih ke Mode Demo.", "error");
+                studentsData = [...DEFAULT_DEMO_STUDENTS];
+                examsData = [...DEFAULT_DEMO_EXAMS];
+                populateKelasDropdown();
+                populateMapelDropdown();
+            }
+        }
+
+        function populateKelasDropdown() {
+            const select = document.getElementById("select-kelas");
+            const prevValue = select.value;
+            select.innerHTML = `<option value="">-- Pilih Kelas Anda --</option>`;
+
+            // Ambil daftar kelas unik dari database peserta
+            const uniqueClasses = [...new Set(
+                studentsData
+                    .map(s => (s.Kelas || "").trim())
+                    .filter(k => k !== "")
+            )];
+
+            uniqueClasses.forEach(kelas => {
+                const opt = document.createElement("option");
+                opt.value = kelas;
+                opt.textContent = kelas;
+                select.appendChild(opt);
+            });
+
+            if (prevValue && uniqueClasses.includes(prevValue)) {
+                select.value = prevValue;
+            }
+        }
+
+        function populateMapelDropdown() {
+            const select = document.getElementById("select-mapel");
+            select.innerHTML = `<option value="">-- Pilih Mata Pelajaran Aktif --</option>`;
+
+            examsData.forEach((exam, index) => {
+                const status = (exam.Status || "AKTIF").trim().toUpperCase();
+                if (status === "AKTIF") {
+                    const opt = document.createElement("option");
+                    opt.value = index;
+                    opt.textContent = `${exam.Nama_Mapel} (${exam.Durasi_Menit || 60} Menit)`;
+                    select.appendChild(opt);
+                }
+            });
+        }
+
+        function onMapelChange() {
+            const idx = document.getElementById("select-mapel").value;
+            const infoText = document.getElementById("mapel-info-text");
+            if (idx === "") {
+                infoText.classList.add("hidden");
+                return;
+            }
+            const exam = examsData[idx];
+            infoText.textContent = `Kode: ${exam.Kode_Mapel || '-'} | Durasi Pengerjaan: ${exam.Durasi_Menit || 60} Menit`;
+            infoText.classList.remove("hidden");
+        }
+
+        function fillDemoData() {
+            document.getElementById("input-nama").value = "Ahmad Fauzan";
+            const kelasSelect = document.getElementById("select-kelas");
+            if (kelasSelect.options.length > 1) {
+                kelasSelect.selectedIndex = 1;
+            }
+            const mapelSelect = document.getElementById("select-mapel");
+            if (mapelSelect.options.length > 1) {
+                mapelSelect.selectedIndex = 1;
+                onMapelChange();
+            }
+            document.getElementById("input-token").value = "MTK2026";
+            showToast("Data demo berhasil diisi. Klik Mulai Ujian!", "success");
+        }
+
+        /* =====================================================================
+           3. PROSES LOGIN & MEMULAI SESI UJIAN (FULLSCREEN)
+        ===================================================================== */
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const namaInput = document.getElementById("input-nama").value.trim();
+            const kelasInput = document.getElementById("select-kelas").value.trim();
+            const mapelIdx = document.getElementById("select-mapel").value;
+            const tokenInput = document.getElementById("input-token").value.trim().toUpperCase();
+
+            if (!namaInput) {
+                showToast("Silakan masukkan Nama Peserta terlebih dahulu.", "error");
+                return;
+            }
+
+            if (!kelasInput) {
+                showToast("Silakan pilih Kelas Anda terlebih dahulu.", "error");
+                return;
+            }
+
+            if (mapelIdx === "") {
+                showToast("Silakan pilih Mata Pelajaran terlebih dahulu.", "error");
+                return;
+            }
+
+            // Validasi Peserta (Nama & Kelas)
+            let studentObj = { Nama: namaInput, Kelas: kelasInput };
+            if (appConfig.validationMode === "strict") {
+                const matchedStudent = studentsData.find(s =>
+                    String(s.Nama || "").trim().toLowerCase() === namaInput.toLowerCase() &&
+                    String(s.Kelas || "").trim().toLowerCase() === kelasInput.toLowerCase()
+                );
+
+                if (!matchedStudent) {
+                    showToast("Nama Peserta dan Kelas tidak terdaftar di database! Periksa ejaan nama Anda.", "error");
+                    return;
+                }
+                studentObj = { Nama: matchedStudent.Nama, Kelas: matchedStudent.Kelas };
+            }
+
+            // Validasi Mapel & Token
+            const exam = examsData[mapelIdx];
+            if (!exam || String(exam.Token || "").trim().toUpperCase() !== tokenInput) {
+                showToast("Token Ujian salah! Minta token yang benar kepada pengawas.", "error");
+                return;
+            }
+
+            // Mulai Ujian
+            startExamSession(studentObj, exam);
+        }
+
+            try {
+                if (showNotification) showToast("Menyinkronkan data dari Google Spreadsheet...", "info");
+
+                // Tambahkan timestamp untuk menghindari cache browser
+                const cacheBuster = `&_t=${Date.now()}`;
+                const studentUrl = appConfig.studentsCsvUrl + (appConfig.studentsCsvUrl.includes("?") ? cacheBuster : `?t=${Date.now()}`);
+                const examUrl = appConfig.examsCsvUrl + (appConfig.examsCsvUrl.includes("?") ? cacheBuster : `?t=${Date.now()}`);
+
+                const [resStudents, resExams] = await Promise.all([
+                    fetch(studentUrl),
+                    fetch(examUrl)
+                ]);
+
+                if (!resStudents.ok || !resExams.ok) {
+                    throw new Error("Gagal mengunduh CSV dari Google Spreadsheet. Pastikan link sudah di-Publish to web.");
+                }
+
+                const csvStudentsText = await resStudents.text();
+                const csvExamsText = await resExams.text();
+
+                const parsedStudents = parseCSV(csvStudentsText);
+                const parsedExams = parseCSV(csvExamsText);
+
+                if (parsedStudents.length === 0 || parsedExams.length === 0) {
+                    throw new Error("Format CSV kosong atau header kolom tidak sesuai.");
+                }
+
+                studentsData = parsedStudents;
+                examsData = parsedExams;
+                populateMapelDropdown();
+
+                if (showNotification) {
+                    showToast(`Berhasil memuat ${studentsData.length} siswa & ${examsData.length} jadwal ujian.`, "success");
+                }
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || "Gagal memuat Google Spreadsheet. Beralih ke Mode Demo.", "error");
+                studentsData = [...DEFAULT_DEMO_STUDENTS];
+                examsData = [...DEFAULT_DEMO_EXAMS];
+                populateMapelDropdown();
+            }
+        }
+
+        function populateMapelDropdown() {
+            const select = document.getElementById("select-mapel");
+            select.innerHTML = `<option value="">-- Pilih Mata Pelajaran Aktif --</option>`;
+
+            examsData.forEach((exam, index) => {
+                const status = (exam.Status || "AKTIF").toUpperCase();
+                if (status === "AKTIF") {
+                    const opt = document.createElement("option");
+                    opt.value = index;
+                    opt.textContent = `${exam.Nama_Mapel} (${exam.Durasi_Menit || 60} Menit)`;
+                    select.appendChild(opt);
+                }
+            });
+        }
+
+        function onMapelChange() {
+            const idx = document.getElementById("select-mapel").value;
+            const infoText = document.getElementById("mapel-info-text");
+            if (idx === "") {
+                infoText.classList.add("hidden");
+                return;
+            }
+            const exam = examsData[idx];
+            infoText.textContent = `Kode: ${exam.Kode_Mapel || '-'} | Durasi Pengerjaan: ${exam.Durasi_Menit || 60} Menit`;
+            infoText.classList.remove("hidden");
+        }
+
+        function fillDemoData() {
+            document.getElementById("input-nis").value = "2026001";
+            document.getElementById("input-password").value = "siswa123";
+            const select = document.getElementById("select-mapel");
+            if (select.options.length > 1) {
+                select.selectedIndex = 1;
+                onMapelChange();
+            }
+            document.getElementById("input-token").value = "MTK2026";
+            showToast("Data demo berhasil diisi. Klik Mulai Ujian!", "success");
+        }
+
+        /* =====================================================================
+           3. PROSES LOGIN & MEMULAI SESI UJIAN (FULLSCREEN)
+        ===================================================================== */
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const nisInput = document.getElementById("input-nis").value.trim();
+            const passInput = document.getElementById("input-password").value.trim();
+            const mapelIdx = document.getElementById("select-mapel").value;
+            const tokenInput = document.getElementById("input-token").value.trim().toUpperCase();
+
+            if (mapelIdx === "") {
+                showToast("Silakan pilih mata pelajaran terlebih dahulu.", "error");
+                return;
+            }
+
+            // Validasi Siswa
+            const student = studentsData.find(s =>
+                String(s.NIS).trim().toLowerCase() === nisInput.toLowerCase() &&
+                String(s.Password).trim() === passInput
+            );
+
+            if (!student) {
+                showToast("NIS atau Password tidak cocok! Periksa kembali kartu ujian Anda.", "error");
+                return;
+            }
+
+            // Validasi Mapel & Token
+            const exam = examsData[mapelIdx];
+            if (!exam || String(exam.Token).trim().toUpperCase() !== tokenInput) {
+                showToast("Token Ujian salah! Minta token yang benar kepada pengawas.", "error");
+                return;
+            }
+
+            // Mulai Ujian
+            startExamSession(student, exam);
+        }
+
+        function formatGoogleFormEmbedUrl(rawUrl) {
+            if (!rawUrl) return "";
+            let url = rawUrl.trim();
+            // Jika menggunakan link demo placeholder, buat halaman simulasi Google Form interaktif agar bisa langsung dites tanpa error 404
+            if (url.includes("1FAIpQLSfa95_1Z2w2p7R4_2p8Z9x2y3w4v5u6t7s8r9q0p")) {
+                return "DEMO_FORM";
+            }
+            if (!url.includes("embedded=true")) {
+                url += (url.includes("?") ? "&embedded=true" : "?embedded=true");
+            }
+            return url;
+        }
+
+        function startExamSession(student, exam) {
+            const durationMinutes = parseInt(exam.Durasi_Menit, 10) || 60;
+
+            examSession = {
+                active: true,
+                locked: false,
+                inWarning: false,
+                student: student,
+                exam: exam,
+                violations: 0,
+                remainingSeconds: durationMinutes * 60,
+                timerInterval: null,
+                watermarkInterval: null,
+                lastViolationTime: Date.now()
+            };
+
+            // Update UI Header Ujian
+            document.getElementById("exam-student-name").textContent = student.Nama;
+            document.getElementById("exam-student-class").textContent = student.Kelas || "-";
+            document.getElementById("exam-mapel-badge").textContent = exam.Nama_Mapel;
+            updateViolationBadgeUI();
+
+            // Muat Google Form ke Iframe
+            const iframe = document.getElementById("google-form-iframe");
+            const loader = document.getElementById("iframe-loader");
+            loader.classList.remove("hidden");
+
+            const embedUrl = formatGoogleFormEmbedUrl(exam.Link_Google_Form);
+            if (embedUrl === "DEMO_FORM") {
+                // Render simulasi Google Form interaktif untuk mode demo
+                iframe.removeAttribute("src");
+                iframe.srcdoc = buildDemoGoogleFormHTML(student, exam);
+            } else {
+                iframe.removeAttribute("srcdoc");
+                iframe.src = embedUrl;
+            }
+
+            // Tampilkan layar ujian & minta Fullscreen
+            document.getElementById("view-login").classList.add("hidden");
+            document.getElementById("view-exam").classList.remove("hidden");
+
+            requestFullscreenMode();
+            startExamTimer();
+            startDynamicWatermark();
+        }
+
+        function hideIframeLoader() {
+            document.getElementById("iframe-loader").classList.add("hidden");
+        }
+
+        // Halaman Simulasi Google Form khusus Mode Demo agar langsung bisa dicoba
+        function buildDemoGoogleFormHTML(student, exam) {
+            return `
+            <!DOCTYPE html>
+            <html lang="id">
+            <head>
+                <meta charset="UTF-8">
+                <script src="https://cdn.tailwindcss.com"><\/script>
+                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+                <style>body { font-family: 'Inter', sans-serif; background: #f0ebf8; }</style>
+            </head>
+            <body class="p-4 sm:p-8">
+                <div class="max-w-2xl mx-auto space-y-4">
+                    <div class="bg-white rounded-xl border-t-8 border-purple-700 p-6 shadow-sm">
+                        <span class="inline-block px-2.5 py-1 rounded bg-purple-100 text-purple-800 text-xs font-bold mb-2">SIMULASI GOOGLE FORM (MODE DEMO)</span>
+                        <h1 class="text-2xl font-bold text-slate-900">${exam.Nama_Mapel}</h1>
+                        <p class="text-sm text-slate-600 mt-1">Ini adalah tampilan simulasi Google Form. Saat Anda menghubungkan Google Spreadsheet asli, area ini akan menampilkan soal Google Form sekolah Anda secara penuh.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-500">
+                            Peserta Login: <strong>${student.Nama} (${student.Kelas})</strong>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                        <p class="font-semibold text-slate-800 mb-3">1. Jika nilai 2x + 6 = 18, berapakah nilai dari x?</p>
+                        <div class="space-y-2 text-sm text-slate-700">
+                            <label class="flex items-center gap-2.5 p-2 rounded hover:bg-slate-50 cursor-pointer"><input type="radio" name="q1"> A. 4</label>
+                            <label class="flex items-center gap-2.5 p-2 rounded hover:bg-slate-50 cursor-pointer"><input type="radio" name="q1"> B. 6</label>
+                            <label class="flex items-center gap-2.5 p-2 rounded hover:bg-slate-50 cursor-pointer"><input type="radio" name="q1"> C. 8</label>
+                            <label class="flex items-center gap-2.5 p-2 rounded hover:bg-slate-50 cursor-pointer"><input type="radio" name="q1"> D. 12</label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                        <p class="font-semibold text-slate-800 mb-3">2. Coba uji fitur Anti-Nyontek sekarang: tekan tombol ESC atau pindah ke tab browser lain untuk melihat sistem peringatan bekerja!</p>
+                        <textarea rows="3" placeholder="Ketik jawaban singkat Anda di sini..." class="w-full p-3 border border-slate-300 rounded-lg text-sm"></textarea>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-2">
+                        <button type="button" onclick="this.textContent='Jawaban Terkirim ✓'; this.classList.replace('bg-purple-700','bg-emerald-600')" class="px-6 py-2.5 rounded-lg bg-purple-700 text-white font-semibold text-sm shadow">
+                            Kirim (Submit Form)
+                        </button>
+                        <span class="text-xs text-slate-500">Google Formulir Simulasi</span>
+                    </div>
+                </div>
+            </body>
+            </html>`;
+        }
+
+        /* =====================================================================
+           4. SISTEM KEAMANAN ANTI-NYONTEK (PROCTORING ENGINE)
+        ===================================================================== */
+        function requestFullscreenMode() {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen().catch(() => {});
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    elem.msRequestFullscreen();
+                }
+            }
+        }
+
+        function reEnterFullscreen() {
+            requestFullscreenMode();
+        }
+
+        function setupAntiCheatListeners() {
+            // 1. Deteksi keluar dari Fullscreen
+            document.addEventListener("fullscreenchange", () => {
+                if (examSession.active && !examSession.locked && !document.fullscreenElement) {
+                    triggerViolation("Keluar dari Mode Layar Penuh (Fullscreen)");
+                }
+            });
+
+            // 2. Deteksi pindah tab / minimize browser (visibilitychange)
+            document.addEventListener("visibilitychange", () => {
+                if (examSession.active && !examSession.locked && document.hidden) {
+                    triggerViolation("Berpindah Tab atau Mengecilkan Browser (Minimize)");
+                }
+            });
+
+            // 3. Deteksi kehilangan fokus jendela (Alt+Tab / klik aplikasi lain)
+            // Catatan: Fokus ke dalam iframe Google Form tidak boleh dianggap pelanggaran!
+            window.addEventListener("blur", () => {
+                if (!examSession.active || examSession.locked) return;
+                setTimeout(() => {
+                    const activeEl = document.activeElement;
+                    // Jika elemen aktif adalah iframe soal, itu sah (siswa sedang mengetik di Google Form)
+                    if (activeEl && activeEl.id === "google-form-iframe") {
+                        return;
+                    }
+                    if (!document.hasFocus()) {
+                        triggerViolation("Membuka Aplikasi Lain / Kehilangan Fokus Layar (Alt+Tab)");
+                    }
+                }, 250);
+            });
+
+            // 4. Blokir Klik Kanan
+            document.addEventListener("contextmenu", (e) => {
+                if (examSession.active && !examSession.locked) {
+                    e.preventDefault();
+                    triggerViolation("Klik Kanan / Pintasan Terlarang (Menu Konteks)");
+                }
+            });
+
+            // 5. Blokir Copy, Cut, Paste
+            ["copy", "cut", "paste"].forEach(evt => {
+                document.addEventListener(evt, (e) => {
+                    if (examSession.active && !examSession.locked) {
+                        e.preventDefault();
+                        triggerViolation(`Klik Kanan / Pintasan Terlarang (${evt.toUpperCase()})`);
+                    }
+                });
+            });
+
+            // 6. Blokir Shortcut Keyboard Berbahaya (F12, Ctrl+Shift+I, Ctrl+U, Ctrl+C/V, Alt+Tab, Escape)
+            document.addEventListener("keydown", (e) => {
+                if (!examSession.active || examSession.locked) return;
+
+                const forbiddenKeys = ["F12", "Escape"];
+                if (forbiddenKeys.includes(e.key)) {
+                    e.preventDefault();
+                    if (e.key === "F12") {
+                        triggerViolation("Klik Kanan / Pintasan Terlarang (F12)");
+                    }
+                    return;
+                }
+
+                // Ctrl+Shift+I / J / C (Inspect Element)
+                if (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) {
+                    e.preventDefault();
+                    triggerViolation("Klik Kanan / Pintasan Terlarang (Inspect Element)");
+                    return;
+                }
+
+                // Ctrl+U (View Source), Ctrl+S, Ctrl+P, Ctrl+C, Ctrl+V, Ctrl+X
+                if (e.ctrlKey && ["u", "U", "s", "S", "p", "P", "c", "C", "v", "V", "x", "X"].includes(e.key)) {
+                    e.preventDefault();
+                    triggerViolation(`Klik Kanan / Pintasan Terlarang (Ctrl+${e.key.toUpperCase()})`);
+                }
+            });
+        }
+
+        function renderSessionViolationLists() {
+            const sessionLogs = violationLogs.filter(
+                l => examSession.student &&
+                    l.nama === examSession.student.Nama &&
+                    l.kelas === (examSession.student.Kelas || "-") &&
+                    l.mapel === examSession.exam.Nama_Mapel
+            );
+
+            const itemsHtml = sessionLogs.length === 0
+                ? `<li class="text-slate-400 italic">Belum ada catatan pelanggaran pada sesi ini.</li>`
+                : sessionLogs.slice(0, 6).map(item => `
+                    <li class="flex items-start justify-between gap-2 border-b border-slate-200/70 pb-1 last:border-b-0 last:pb-0">
+                        <span><strong>#${item.count}</strong> &bull; ${item.reason} <span class="text-[11px] text-slate-500">(${item.status})</span></span>
+                        <span class="text-[11px] text-slate-400 shrink-0">${item.timestamp.split(" ")[1] || item.timestamp}</span>
+                    </li>
+                `).join("");
+
+            const warnList = document.getElementById("warning-history-list");
+            const lockedList = document.getElementById("locked-history-list");
+            if (warnList) warnList.innerHTML = itemsHtml;
+            if (lockedList) lockedList.innerHTML = itemsHtml;
+        }
+
+        function triggerViolation(reason) {
+            if (!examSession.active || examSession.locked) return;
+
+            // Cooldown 1.5 detik agar event ganda (misal blur + visibilitychange bersamaan) tidak dihitung 2x
+            const now = Date.now();
+            if (now - examSession.lastViolationTime < 1500) return;
+            examSession.lastViolationTime = now;
+
+            examSession.violations += 1;
+            const maxV = parseInt(appConfig.maxViolations, 10) || 3;
+            const isExceeded = examSession.violations >= maxV;
+
+            updateViolationBadgeUI();
+            const statusLabel = isExceeded ? "Terkunci" : "Peringatan";
+            recordViolationLog(reason, examSession.violations, statusLabel);
+            renderSessionViolationLists();
+
+            if (isExceeded) {
+                // Catat entri terkunci otomatis bila batas tercapai
+                recordViolationLog("Terkunci Otomatis / Melebihi Batas Pelanggaran", examSession.violations, "Terkunci");
+                renderSessionViolationLists();
+                lockExamSession(reason);
+            } else {
+                // Tampilkan Peringatan Keras
+                examSession.inWarning = true;
+                document.getElementById("warning-reason-text").textContent = `Terdeteksi: ${reason}.`;
+                document.getElementById("warning-counter-text").textContent = `${examSession.violations} dari ${maxV}`;
+                document.getElementById("overlay-warning").classList.remove("hidden");
+            }
+        }
+
+        function resumeFromWarning() {
+            examSession.inWarning = false;
+            document.getElementById("overlay-warning").classList.add("hidden");
+            requestFullscreenMode();
+        }
+
+        function lockExamSession(lastReason) {
+            examSession.locked = true;
+            document.getElementById("overlay-warning").classList.add("hidden");
+
+            document.getElementById("locked-student-info").textContent = `${examSession.student.Nama} (${examSession.student.Kelas})`;
+            document.getElementById("locked-exam-info").textContent = `${examSession.exam.Nama_Mapel} [${examSession.exam.Token || "-"}]`;
+            document.getElementById("locked-last-reason").textContent = lastReason;
+            renderSessionViolationLists();
+            document.getElementById("unlock-pin-input").value = "";
+            document.getElementById("overlay-locked").classList.remove("hidden");
+        }
+
+        function unlockExamWithPin(targetLogId = null) {
+            const pin = targetLogId
+                ? (document.getElementById("admin-pin-field")?.value.trim() || appConfig.adminPin)
+                : document.getElementById("unlock-pin-input").value.trim();
+
+            if (pin === String(appConfig.adminPin).trim()) {
+                if (targetLogId) {
+                    violationLogs = violationLogs.map(item =>
+                        item.id === targetLogId ? { ...item, status: "Dibuka Pengawas" } : item
+                    );
+                    saveLogsToStorage();
+                    renderViolationLogsTable();
+                }
+
+                if (examSession.active && examSession.locked) {
+                    examSession.locked = false;
+                    examSession.violations = Math.max(0, (parseInt(appConfig.maxViolations, 10) || 3) - 1);
+                    updateViolationBadgeUI();
+                    violationLogs = violationLogs.map(item =>
+                        (item.nama === examSession.student.Nama && item.status === "Terkunci")
+                            ? { ...item, status: "Dibuka Pengawas" }
+                            : item
+                    );
+                    saveLogsToStorage();
+                    document.getElementById("overlay-locked").classList.add("hidden");
+                    requestFullscreenMode();
+                }
+                showToast("Kunci ujian dibuka oleh Pengawas.", "success");
+            } else {
+                showToast("PIN Pengawas salah!", "error");
+            }
+        }
+
+        function saveLogsToStorage() {
+            try {
+                localStorage.setItem("cbt_secure_logs_v1", JSON.stringify(violationLogs));
+            } catch (e) {}
+        }
+
+        function updateViolationBadgeUI() {
+            const maxV = parseInt(appConfig.maxViolations, 10) || 3;
+            document.getElementById("violation-count").textContent = examSession.violations;
+            document.getElementById("violation-max").textContent = maxV;
+
+            const badge = document.getElementById("violation-badge");
+            if (examSession.violations === 0) {
+                badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold";
+            } else {
+                badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/25 border border-rose-500/60 text-rose-300 text-xs font-bold animate-pulse";
+            }
+        }
+
+        function updateWebhookStatusLabel(text) {
+            const el = document.getElementById("webhook-sync-status");
+            if (el) el.textContent = text;
+        }
+
+        function recordViolationLog(reason, count, status = "Peringatan") {
+            const logEntry = {
+                id: `LOG-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+                timestamp: new Date().toLocaleString("id-ID"),
+                nama: examSession.student.Nama,
+                kelas: examSession.student.Kelas || "-",
+                mapel: examSession.exam.Nama_Mapel,
+                kodeMapel: examSession.exam.Kode_Mapel || "-",
+                token: examSession.exam.Token || "-",
+                reason: reason,
+                count: count,
+                status: status
+            };
+
+            violationLogs.unshift(logEntry);
+            saveLogsToStorage();
+
+            // Kirim ke Google Apps Script Webhook jika dikonfigurasi oleh admin
+            if (appConfig.webhookUrl && appConfig.webhookUrl.trim() !== "") {
+                updateWebhookStatusLabel(`Mengirim log (${logEntry.nama} - ${status}) ke Google Apps Script...`);
+                fetch(appConfig.webhookUrl.trim(), {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(logEntry)
+                })
+                    .then(() => {
+                        updateWebhookStatusLabel(`Terkirim ke webhook (${logEntry.timestamp}) — tersimpan juga di lokal.`);
+                    })
+                    .catch(() => {
+                        updateWebhookStatusLabel(`Gagal mengirim ke webhook (${logEntry.timestamp}) — aman tersimpan di lokal.`);
+                    });
+            } else {
+                updateWebhookStatusLabel("Webhook tidak diisi — log tersimpan aman di penyimpanan lokal browser.");
+            }
+        }
+
+        /* =====================================================================
+           5. TIMER UJIAN & WATERMARK DINAMIS
+        ===================================================================== */
+        function startExamTimer() {
+            clearInterval(examSession.timerInterval);
+            updateTimerDisplay();
+
+            examSession.timerInterval = setInterval(() => {
+                if (!examSession.active) return;
+
+                if (examSession.remainingSeconds <= 0) {
+                    clearInterval(examSession.timerInterval);
+                    handleTimeUp();
+                    return;
+                }
+
+                examSession.remainingSeconds -= 1;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hrs = Math.floor(examSession.remainingSeconds / 3600);
+            const mins = Math.floor((examSession.remainingSeconds % 3600) / 60);
+            const secs = examSession.remainingSeconds % 60;
+
+            const formatted = [hrs, mins, secs].map(v => String(v).padStart(2, "0")).join(":");
+            const timerEl = document.getElementById("exam-timer");
+            const timerBox = document.getElementById("timer-box");
+            timerEl.textContent = formatted;
+
+            // Peringatan visual jika sisa waktu < 5 menit
+            if (examSession.remainingSeconds <= 300) {
+                timerBox.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-950 border border-rose-500 text-rose-400 font-mono font-bold text-sm sm:text-base animate-pulse";
+            }
+        }
+
+        function handleTimeUp() {
+            showToast("Waktu ujian telah habis! Akses formulir ditutup.", "error");
+            finishExamConfirmed();
+        }
+
+        function startDynamicWatermark() {
+            clearInterval(examSession.watermarkInterval);
+            const renderWatermark = () => {
+                const layer = document.getElementById("watermark-layer");
+                if (!examSession.active || !examSession.student) return;
+                const nowStr = new Date().toLocaleTimeString("id-ID");
+                const text = `${examSession.student.Nama} - ${examSession.student.Kelas} (${nowStr})`;
+                let html = "";
+                for (let i = 0; i < 18; i++) {
+                    html += `<div class="watermark-item">${text}</div>`;
+                }
+                layer.innerHTML = html;
+            };
+            renderWatermark();
+            examSession.watermarkInterval = setInterval(renderWatermark, 10000);
+        }
+
+        /* =====================================================================
+           6. SELESAI UJIAN & KELUAR DARI SESI
+        ===================================================================== */
+        function confirmFinishExam() {
+            openModal("modal-finish");
+        }
+
+        function finishExamConfirmed() {
+            closeModal("modal-finish");
+            endExamSession();
+            showToast("Sesi ujian telah selesai. Terima kasih!", "success");
+        }
+
+        function forceExitToHome() {
+            endExamSession();
+            showToast("Sesi ujian dihentikan.", "info");
+        }
+
+        function endExamSession() {
+            examSession.active = false;
+            examSession.locked = false;
+            examSession.inWarning = false;
+
+            clearInterval(examSession.timerInterval);
+            clearInterval(examSession.watermarkInterval);
+
+            document.getElementById("overlay-warning").classList.add("hidden");
+            document.getElementById("overlay-locked").classList.add("hidden");
+            document.getElementById("view-exam").classList.add("hidden");
+            document.getElementById("view-login").classList.remove("hidden");
+
+            const iframe = document.getElementById("google-form-iframe");
+            iframe.src = "about:blank";
+            iframe.removeAttribute("srcdoc");
+
+            // Keluar dari fullscreen jika masih aktif
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            // Reset form token
+            document.getElementById("input-token").value = "";
+        }
+
+        /* =====================================================================
+           7. PANEL ADMIN / PENGAWAS & MODAL CONTROLS
+        ===================================================================== */
+        function openAdminAuth() {
+            document.getElementById("admin-pin-field").value = "";
+            openModal("modal-admin-auth");
+            setTimeout(() => document.getElementById("admin-pin-field").focus(), 100);
+        }
+
+        function verifyAdminPin(event) {
+            event.preventDefault();
+            const entered = document.getElementById("admin-pin-field").value.trim();
+            if (entered === String(appConfig.adminPin).trim()) {
+                closeModal("modal-admin-auth");
+                openAdminPanel();
+            } else {
+                showToast("PIN Pengawas salah!", "error");
+            }
+        }
+
+        function openAdminPanel() {
+            // Isi form pengaturan dengan nilai saat ini
+            document.getElementById("cfg-school-name").value = appConfig.schoolName;
+            document.getElementById("cfg-admin-pin").value = appConfig.adminPin;
+            document.getElementById("cfg-max-violations").value = appConfig.maxViolations;
+            document.getElementById("cfg-validation-mode").value = appConfig.validationMode || "strict";
+            document.getElementById("cfg-students-csv").value = appConfig.studentsCsvUrl;
+            document.getElementById("cfg-exams-csv").value = appConfig.examsCsvUrl;
+            document.getElementById("cfg-webhook-url").value = appConfig.webhookUrl;
+
+            renderAdminPreviewTables();
+            switchAdminTab("tab-config");
+            openModal("modal-admin-panel");
+        }
+
+        function switchAdminTab(tabId) {
+            document.querySelectorAll(".admin-tab-content").forEach(el => el.classList.add("hidden"));
+            document.getElementById(tabId).classList.remove("hidden");
+
+            document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+                btn.className = "admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap";
+            });
+            const activeBtn = document.getElementById("btn-" + tabId);
+            activeBtn.className = "admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap";
+        }
+
+        function renderAdminPreviewTables() {
+            document.getElementById("count-students-tab").textContent = studentsData.length;
+            renderViolationLogsTable();
+
+            // Render Tabel Siswa
+            const studentsBody = document.getElementById("table-students-body");
+            studentsBody.innerHTML = studentsData.map((s, idx) => `
+                <tr>
+                    <td class="p-2.5 font-mono text-slate-500">${idx + 1}</td>
+                    <td class="p-2.5 font-semibold text-slate-800">${s.Nama || '-'}</td>
+                    <td class="p-2.5 font-medium text-blue-700">${s.Kelas || '-'}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderViolationLogsTable() {
+            document.getElementById("count-logs-tab").textContent = violationLogs.length;
+            document.getElementById("stat-total-violations").textContent = violationLogs.length;
+            document.getElementById("stat-locked-violations").textContent = violationLogs.filter(l => l.status === "Terkunci").length;
+            document.getElementById("stat-unlocked-violations").textContent = violationLogs.filter(l => l.status === "Dibuka Pengawas").length;
+
+            const query = (document.getElementById("log-search-input")?.value || "").trim().toLowerCase();
+            const filteredLogs = violationLogs.filter(l => {
+                if (!query) return true;
+                const haystack = [
+                    l.timestamp, l.nama, l.kelas, l.mapel, l.kodeMapel, l.token, l.reason, l.status
+                ].join(" ").toLowerCase();
+                return haystack.includes(query);
+            });
+
+            const logsBody = document.getElementById("table-logs-body");
+            if (filteredLogs.length === 0) {
+                logsBody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">${query ? "Tidak ada log yang cocok dengan pencarian." : "Belum ada pelanggaran tercatat."}</td></tr>`;
+            } else {
+                logsBody.innerHTML = filteredLogs.map(l => {
+                    const statusBadge = l.status === "Terkunci"
+                        ? "bg-rose-100 text-rose-700"
+                        : l.status === "Dibuka Pengawas"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-amber-100 text-amber-800";
+
+                    const actionBtn = l.status === "Terkunci"
+                        ? `<button type="button" onclick="unlockExamWithPin('${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">Buka Kunci</button>`
+                        : `<span class="text-[11px] text-slate-400">-</span>`;
+
+                    return `
+                        <tr>
+                            <td class="p-2.5 whitespace-nowrap text-slate-500">${l.timestamp}</td>
+                            <td class="p-2.5 font-semibold text-slate-800">${l.nama} <span class="text-blue-700 font-medium">(${l.kelas})</span></td>
+                            <td class="p-2.5 text-slate-700">${l.mapel} <span class="font-mono text-[11px] text-slate-500">[${l.kodeMapel || "-"} / ${l.token || "-"}]</span></td>
+                            <td class="p-2.5 text-rose-600 font-medium">${l.reason}</td>
+                            <td class="p-2.5 font-bold text-center">${l.count}</td>
+                            <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${statusBadge}">${l.status || "Peringatan"}</span></td>
+                            <td class="p-2.5 text-right whitespace-nowrap">${actionBtn}</td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
+        function exportViolationLogsCSV() {
+            if (violationLogs.length === 0) {
+                showToast("Belum ada data log pelanggaran untuk diekspor.", "info");
+                return;
+            }
+            const headers = ["Waktu", "Nama Peserta", "Kelas", "Mata Pelajaran", "Kode Mapel", "Token", "Jenis Pelanggaran", "Pelanggaran Ke-N", "Status"];
+            const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+            const rows = violationLogs.map(l => [
+                l.timestamp, l.nama, l.kelas, l.mapel, l.kodeMapel || "-", l.token || "-", l.reason, l.count, l.status || "Peringatan"
+            ].map(escapeCsv).join(","));
+
+            const csvContent = [headers.map(escapeCsv).join(","), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `log_pelanggaran_ujian_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("File CSV log pelanggaran berhasil diunduh.", "success");
+        }
+
+        function toggleClearLogsConfirm(show) {
+            const bar = document.getElementById("clear-logs-confirm-bar");
+            if (!bar) return;
+            if (show) {
+                bar.classList.remove("hidden");
+            } else {
+                bar.classList.add("hidden");
+            }
+        }
+
+        function clearViolationLogs() {
+            if (violationLogs.length === 0) {
+                showToast("Riwayat log sudah kosong.", "info");
+                return;
+            }
+            toggleClearLogsConfirm(true);
+        }
+
+        function confirmClearViolationLogs() {
+            violationLogs = [];
+            saveLogsToStorage();
+            toggleClearLogsConfirm(false);
+            renderAdminPreviewTables();
+            showToast("Riwayat log pelanggaran dibersihkan.", "info");
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+
+            const styles = {
+                success: "bg-emerald-600 text-white border-emerald-700",
+                error: "bg-rose-600 text-white border-rose-700",
+                info: "bg-slate-900 text-white border-slate-700"
+            };
+            const icons = {
+                success: "fa-circle-check",
+                error: "fa-circle-exclamation",
+                info: "fa-circle-info"
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+    </script>
+</body>
+</html>
